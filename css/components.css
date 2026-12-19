@@ -1,0 +1,627 @@
+/* ==========================================================================
+   v2.0 — Components
+   Buttons, fields, icon buttons, product cards + grids, cart lines,
+   dialogs (register / login / cart drawer), toasts.
+   ========================================================================== */
+
+/* ---- Buttons ----------------------------------------------------------- */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2);
+  min-height: 44px;
+  padding: 0 var(--space-4);
+  border: 1px solid transparent;
+  border-radius: var(--radius-pill);
+  font-size: var(--text-small);
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: background-color var(--duration-fast) var(--ease-standard),
+              border-color var(--duration-fast) var(--ease-standard),
+              color var(--duration-fast) var(--ease-standard),
+              box-shadow var(--duration-fast) var(--ease-standard);
+}
+.btn:disabled { cursor: not-allowed; opacity: 0.55; }
+
+.btn-primary {
+  background: var(--color-ink);
+  color: var(--color-paper);
+}
+.btn-primary:hover:not(:disabled) {
+  background: var(--color-accent);
+  box-shadow: 0 6px 16px rgba(225, 29, 46, 0.28);
+}
+
+.btn-secondary {
+  background: var(--color-paper);
+  color: var(--color-ink);
+  border-color: var(--color-grey-300);
+}
+.btn-secondary:hover:not(:disabled) {
+  border-color: var(--color-ink);
+  background: var(--color-ink);
+  color: var(--color-paper);
+}
+
+/* ---- Round icon buttons (cart / account / close) ----------------------- */
+button.user,
+.landing .icons > button,
+.close {
+  display: inline-grid;
+  place-items: center;
+  flex-shrink: 0;
+  width: 44px;
+  height: 44px;
+  border-radius: var(--radius-pill);
+  background: var(--color-paper);
+  border: 1px solid var(--color-grey-200);
+  color: var(--color-ink);
+  font-size: 17px;
+  font-weight: 700;
+  line-height: 1;
+  transition: background-color var(--duration-fast) var(--ease-standard),
+              border-color var(--duration-fast) var(--ease-standard),
+              color var(--duration-fast) var(--ease-standard);
+}
+button.user:hover,
+.landing .icons > button:hover {
+  background: var(--color-ink);
+  border-color: var(--color-ink);
+  color: var(--color-paper);
+}
+.close { width: 36px; height: 36px; font-size: var(--text-small); }
+.close:hover { background: var(--color-grey-100); border-color: var(--color-grey-300); }
+
+/* ---- Text fields --------------------------------------------------------
+   Filled fields everywhere (forms, modals, search). The old ".line" divider
+   divs between fields are no longer needed — each field draws its own box. */
+input:not([type="checkbox"]):not([type="radio"]),
+textarea {
+  display: block;
+  width: 100%;
+  min-height: 46px;
+  padding: 11px var(--space-3);
+  border: 1px solid var(--color-grey-200);
+  border-radius: var(--radius-md);
+  background: var(--color-grey-100);
+  font-size: var(--text-body);
+  transition: border-color var(--duration-fast) var(--ease-standard),
+              background-color var(--duration-fast) var(--ease-standard),
+              box-shadow var(--duration-fast) var(--ease-standard);
+}
+input::placeholder,
+textarea::placeholder { color: var(--color-grey-500); }
+input:hover,
+textarea:hover { border-color: var(--color-grey-300); }
+input:focus-visible,
+textarea:focus-visible {
+  outline: none;
+  border-color: var(--color-ink);
+  background: var(--color-paper);
+  box-shadow: 0 0 0 3px rgba(10, 10, 10, 0.08);
+}
+form .line { display: none; }
+
+/* Search fields in the page-title rows */
+.landing .three input,
+.bottom .three input {
+  width: min(320px, 100%);
+  flex: 1 1 220px;
+  padding-left: 42px;
+  border-radius: var(--radius-pill);
+  background: var(--color-paper)
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='18' height='18' fill='none' stroke='%236b6b6b' stroke-width='2' stroke-linecap='round' viewBox='0 0 24 24'%3E%3Ccircle cx='11' cy='11' r='7'/%3E%3Cpath d='m20 20-3.5-3.5'/%3E%3C/svg%3E")
+    no-repeat 16px center;
+}
+.bottom .three input::placeholder { color: transparent; }
+
+/* ---- Product grids ------------------------------------------------------
+   Each page renders cards into several small wrapper divs (.sale1…9,
+   .three-kicks, .right4, …). Those wrappers are flattened with
+   display: contents so every card lands in one shared responsive grid. */
+.products,
+.trend,
+.all-kicks,
+.pros,
+.sale-con,
+.ass,
+.sale-ass,
+.other-trends,
+.sale-products,
+.kicks-sale {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, var(--grid-min)), 1fr));
+  gap: var(--grid-gap);
+  align-items: stretch;
+}
+.all-kicks > *,
+.pros > *,
+.sale-con > *,
+.sale-ass > *,
+.other-trends > *,
+.kicks-sale > * { display: contents; }
+
+/* Horizontal sale cards need wider columns */
+.sale-products,
+.kicks-sale { --grid-min: 340px; }
+@media (max-width: 640px) {
+  .sale-products,
+  .kicks-sale { --grid-min: 100%; }
+}
+
+/* Loading placeholder while Supabase data arrives */
+.products:not(:has(.card)),
+.trend:empty,
+.ass:empty,
+.sale-products:empty,
+.pros:not(:has(.card)),
+.sale-con:not(:has(.card)),
+.all-kicks:not(:has([class^="card-"])),
+.kicks-sale:not(:has(.sale-card)),
+.sale-ass:not(:has([class^="card"])) {
+  min-height: 260px;
+  border-radius: var(--radius-lg);
+  background: linear-gradient(100deg, var(--color-grey-200) 30%, var(--color-grey-100) 50%, var(--color-grey-200) 70%) 0 0 / 300% 100%;
+  animation: skeleton 1.4s ease-in-out infinite;
+}
+@keyframes skeleton {
+  from { background-position: 100% 0; }
+  to   { background-position: 0 0; }
+}
+
+/* ---- Product card -------------------------------------------------------
+   The outer wrapper (.card, .card-3, .two-card, .sale-card …) is what
+   motion.js fades in; the inner body div is the visible card surface.
+   Content inside is styled by role:
+     img = photo · h2 = name · h3 = description · h4 = price
+     h5 = category (or .card-was-price) · h6 = was-price · button = add */
+.card, .card-1, .card-2, .card-3, .card-4, .card-ass, .sale-card,
+.one-card, .two-card, .three-card, .four-card, .five-card, .six-card, .sev-card {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.card > div,
+.one-card > .cards-body,
+.card1-body, .card2-body, .card3-body,
+.card-3-body, .card-4-body, .cards-ass,
+.two-card-body, .three-card-body, .four-card-body,
+.five-card-body, .six-card-body, .sev-card-body,
+.sale-card-body,
+.sale-card-body .details {
+  --card-pad: 14px;
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  flex: 1;
+  min-width: 0;
+}
+.card > div,
+.one-card > .cards-body,
+.card1-body, .card2-body, .card3-body,
+.card-3-body, .card-4-body, .cards-ass,
+.two-card-body, .three-card-body, .four-card-body,
+.five-card-body, .six-card-body, .sev-card-body,
+.sale-card-body {
+  padding: var(--card-pad);
+  background: var(--color-paper);
+  border: 1px solid var(--color-grey-200);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-rest);
+  transition: box-shadow var(--duration-base) var(--ease-standard),
+              transform var(--duration-base) var(--ease-standard),
+              border-color var(--duration-base) var(--ease-standard);
+}
+.card > div:hover,
+.one-card > .cards-body:hover,
+.card1-body:hover, .card2-body:hover, .card3-body:hover,
+.card-3-body:hover, .card-4-body:hover, .cards-ass:hover,
+.two-card-body:hover, .three-card-body:hover, .four-card-body:hover,
+.five-card-body:hover, .six-card-body:hover, .sev-card-body:hover,
+.sale-card-body:hover {
+  transform: translateY(-3px);
+  border-color: transparent;
+  box-shadow: var(--shadow-hover);
+}
+
+/* Photo */
+:is(.card, .card-1, .card-2, .card-3, .card-4, .card-ass, .sale-card,
+    .one-card, .two-card, .three-card, .four-card, .five-card, .six-card, .sev-card) img {
+  width: 100%;
+  aspect-ratio: 1 / 1;
+  height: auto;
+  object-fit: cover;
+  border-radius: var(--radius-md);
+  background: var(--color-grey-100);
+  margin-bottom: 6px;
+  transition: transform var(--duration-slow) var(--ease-standard);
+}
+
+/* Name / description / price / category */
+:is(.card, .card-1, .card-2, .card-3, .card-4, .card-ass, .sale-card,
+    .one-card, .two-card, .three-card, .four-card, .five-card, .six-card, .sev-card) :is(h2, h3, h4, h5, h6) {
+  margin: 0;
+}
+:is(.card, .card-1, .card-2, .card-3, .card-4, .card-ass, .sale-card,
+    .one-card, .two-card, .three-card, .four-card, .five-card, .six-card, .sev-card) h2:not([class$="-num"]) {
+  order: 2;
+  font-size: 1.125rem;
+  line-height: 1.15;
+}
+:is(.card, .card-1, .card-2, .card-3, .card-4, .card-ass, .sale-card,
+    .one-card, .two-card, .three-card, .four-card, .five-card, .six-card, .sev-card) h3 {
+  order: 3;
+  font-size: var(--text-label);
+  font-weight: 400;
+  line-height: 1.45;
+  color: var(--color-grey-500);
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+:is(.card, .card-1, .card-2, .card-3, .card-4, .card-ass, .sale-card,
+    .one-card, .two-card, .three-card, .four-card, .five-card, .six-card, .sev-card) h4 {
+  order: 4;
+  margin-top: 4px;
+  font-size: var(--text-price);
+  font-weight: 700;
+  letter-spacing: -0.01em;
+}
+/* Category = small eyebrow label above the name */
+:is(.card, .card-1, .card-2, .card-3, .card-4, .card-ass, .sale-card,
+    .one-card, .two-card, .three-card, .four-card, .five-card, .six-card, .sev-card) h5:not(.card-was-price) {
+  order: 1;
+  font-size: var(--text-micro);
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--color-grey-500);
+}
+/* Was-price (struck through, sits under the live price) */
+.card-was-price {
+  order: 5;
+  font-size: var(--text-label);
+  font-weight: 500;
+  color: var(--color-grey-500);
+  text-decoration: line-through;
+  text-decoration-color: var(--color-accent);
+  text-decoration-thickness: 2px;
+}
+/* Add-to-cart button pinned to the bottom so buttons line up per row */
+:is(.card, .card-1, .card-2, .card-3, .card-4, .card-ass, .sale-card,
+    .one-card, .two-card, .three-card, .four-card, .five-card, .six-card, .sev-card) .btn {
+  order: 7;
+  width: 100%;
+  margin-top: auto;
+}
+/* Fixed 8px spacer between the price and the button (the button's auto
+   margin then absorbs any extra height so rows line up). */
+.card > div::before,
+.one-card > .cards-body::before,
+.card1-body::before, .card2-body::before, .card3-body::before,
+.card-3-body::before, .card-4-body::before, .cards-ass::before,
+.two-card-body::before, .three-card-body::before, .four-card-body::before,
+.five-card-body::before, .six-card-body::before, .sev-card-body::before,
+.sale-card-body .details::before {
+  content: "";
+  order: 6;
+  flex: 0 0 4px;
+}
+/* Hidden helper paragraphs in the accessories markup */
+.card p:empty { display: none; }
+
+/* Trending rank badge (#1, #2 …) over the photo */
+[class$="-num"] {
+  position: absolute;
+  top: calc(var(--card-pad) + 10px);
+  left: calc(var(--card-pad) + 10px);
+  z-index: 1;
+  padding: 4px 10px;
+  border-radius: var(--radius-pill);
+  background: var(--color-ink);
+  color: var(--color-paper);
+  font-size: var(--text-small);
+  line-height: 1.2;
+}
+
+/* "On sale" tag on any card that shows a was-price */
+.card > div:has(.card-was-price)::after,
+.cards-ass:has(.card-was-price)::after,
+.card-3-body:has(.card-was-price)::after,
+.card-4-body:has(.card-was-price)::after,
+.sale-card-body:has(.card-was-price)::after {
+  content: "Sale";
+  position: absolute;
+  top: calc(var(--card-pad) + 10px);
+  right: calc(var(--card-pad) + 10px);
+  padding: 3px 10px;
+  border-radius: var(--radius-pill);
+  background: var(--color-accent);
+  color: var(--color-accent-ink);
+  font-size: var(--text-micro);
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+/* Horizontal sale card (photo left, details right) */
+.sale-card-body .info {
+  display: grid;
+  grid-template-columns: minmax(110px, 42%) 1fr;
+  gap: var(--space-3);
+  flex: 1;
+}
+.sale-card-body .info img {
+  height: 100%;
+  min-height: 160px;
+  aspect-ratio: auto;
+  margin: 0;
+}
+.sale-card-body .details { gap: 6px; }
+
+/* ---- Cart badge (sidebar) ---------------------------------------------- */
+.cart-badge {
+  display: inline-grid;
+  place-items: center;
+  min-width: 18px;
+  height: 18px;
+  padding: 0 5px;
+  border-radius: var(--radius-pill);
+  background: var(--color-accent);
+  color: var(--color-accent-ink);
+  font-size: var(--text-micro);
+  font-weight: 700;
+  line-height: 1;
+  box-shadow: 0 0 0 2px var(--color-paper);
+}
+
+/* ---- Cart line items (drawer + cart page) ------------------------------ */
+.cart-line {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2) var(--space-3);
+  padding: var(--space-3) 0;
+  border-bottom: 1px solid var(--color-grey-200);
+}
+.cart-line-image {
+  width: 72px;
+  height: 72px;
+  object-fit: cover;
+  border-radius: var(--radius-md);
+  background: var(--color-grey-100);
+  flex-shrink: 0;
+}
+.cart-line-info { flex: 1 1 160px; min-width: 0; }
+.cart-line-name { font-weight: 600; line-height: 1.3; }
+.cart-line-price { color: var(--color-grey-500); font-size: var(--text-label); }
+.cart-line-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2) var(--space-3);
+  flex: 1 1 100%;
+  padding-left: calc(72px + var(--space-3));
+}
+.cart-line-qty {
+  display: inline-flex;
+  align-items: center;
+  border: 1px solid var(--color-grey-200);
+  border-radius: var(--radius-pill);
+  padding: 2px;
+}
+.cart-line-qty .btn {
+  width: 30px;
+  min-height: 30px;
+  height: 30px;
+  padding: 0;
+  border: 0;
+  font-size: var(--text-body);
+  letter-spacing: 0;
+}
+.qty-value { min-width: 2em; text-align: center; font-weight: 600; font-size: var(--text-small); }
+.cart-line-subtotal { font-weight: 700; white-space: nowrap; }
+.cart-line-remove.btn {
+  margin-left: auto;
+  min-height: 0;
+  padding: 6px 4px;
+  border: 0;
+  background: none;
+  color: var(--color-grey-500);
+  font-size: var(--text-label);
+  text-transform: none;
+  letter-spacing: 0;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.cart-line-remove.btn:hover:not(:disabled) {
+  background: none;
+  color: var(--color-accent);
+}
+.cart-empty {
+  padding: var(--space-6) var(--space-3);
+  text-align: center;
+  color: var(--color-grey-500);
+}
+
+/* ---- Dialogs ------------------------------------------------------------
+   #modal (register), #login and #carts-items (cart drawer). motion.js adds
+   the *-active class; the element becomes a full-screen backdrop and its
+   child is the visible panel. */
+#modal, #login, #carts-items { display: none; }
+
+#modal.modal-active,
+#login.login-active,
+#carts-items.carts-active {
+  display: flex;
+  position: fixed;
+  inset: 0;
+  z-index: var(--z-dialog);
+  background: var(--color-backdrop);
+  overflow-y: auto;
+}
+#modal.modal-active,
+#login.login-active {
+  align-items: center;
+  justify-content: center;
+  padding: var(--space-4);
+}
+#carts-items.carts-active { justify-content: flex-end; }
+
+/* Register / login panel */
+#modal .form,
+#login .login-page {
+  position: relative;
+  width: min(440px, 100%);
+  max-height: 100%;
+  overflow-y: auto;
+  padding: var(--space-6) var(--space-5) var(--space-5);
+  border-radius: var(--radius-lg);
+  background: var(--color-paper);
+  box-shadow: var(--shadow-modal);
+}
+#modal .close,
+#login .close {
+  position: absolute;
+  top: var(--space-3);
+  right: var(--space-3);
+}
+#modal header,
+.login-con h1 {
+  margin-bottom: var(--space-2);
+  font-size: var(--text-h1);
+  text-align: left;
+}
+.user-details,
+.login-con {
+  display: flex;
+  flex-direction: column;
+}
+.user-details label,
+.login-con label {
+  margin: var(--space-3) 0 6px;
+  font-size: var(--text-label);
+  font-weight: 600;
+  color: var(--color-grey-700);
+}
+.sign-up-btn,
+.log-me-in {
+  width: 100%;
+  margin-top: var(--space-5);
+}
+.log {
+  margin-top: var(--space-3);
+  text-align: center;
+  font-size: var(--text-small);
+  color: var(--color-grey-500);
+}
+.register-link {
+  font-weight: 600;
+  color: var(--color-ink);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.register-link:hover { color: var(--color-accent); }
+
+/* Cart drawer */
+.cart-panel {
+  display: flex;
+  flex-direction: column;
+  width: min(440px, 100vw);
+  height: 100%;
+  min-height: 100vh;
+  background: var(--color-paper);
+  box-shadow: var(--shadow-modal);
+}
+.cart-panel .top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  padding: var(--space-4);
+  border-bottom: 1px solid var(--color-grey-200);
+}
+.cart-panel .top h1 { font-size: var(--text-h2); }
+.cart-panel [data-cart-items] {
+  flex: 1 1 auto;
+  overflow-y: auto;
+  padding: 0 var(--space-4);
+}
+.cart-panel .cart-line-actions { padding-left: 0; }
+.cart-total {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--space-3);
+  padding: var(--space-4);
+  border-top: 1px solid var(--color-grey-200);
+  background: var(--color-grey-100);
+}
+.cart-total .total-head {
+  font-family: var(--font-body);
+  font-size: var(--text-small);
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  color: var(--color-grey-700);
+}
+.cart-total .total {
+  font-size: var(--text-h2);
+  font-weight: 800;
+  letter-spacing: -0.01em;
+}
+
+/* ---- Toast ------------------------------------------------------------- */
+.toast-container {
+  position: fixed;
+  right: var(--space-4);
+  bottom: var(--space-4);
+  z-index: var(--z-toast);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  max-width: min(360px, calc(100vw - 2 * var(--space-4)));
+}
+.toast {
+  padding: 14px var(--space-4);
+  border-radius: var(--radius-md);
+  border-left: 4px solid var(--color-accent);
+  background: var(--color-ink);
+  color: var(--color-paper);
+  font-size: var(--text-small);
+  font-weight: 500;
+  box-shadow: var(--shadow-modal);
+  opacity: 0;
+}
+.toast-error { background: var(--color-accent); border-left-color: var(--color-ink); }
+
+/* Horizontal sale cards: put the Sale tag on the photo, not over the name */
+.sale-card-body:has(.card-was-price)::after {
+  right: auto;
+  left: calc(var(--card-pad) + 8px);
+}
+
+/* Two-up cards on phones: tighten the card so text and button still fit */
+@media (max-width: 640px) {
+  .card > div,
+  .one-card > .cards-body,
+  .card1-body, .card2-body, .card3-body,
+  .card-3-body, .card-4-body, .cards-ass,
+  .two-card-body, .three-card-body, .four-card-body,
+  .five-card-body, .six-card-body, .sev-card-body,
+  .sale-card-body { --card-pad: 10px; border-radius: var(--radius-md); }
+  :is(.card, .card-1, .card-2, .card-3, .card-4, .card-ass,
+      .two-card, .three-card, .four-card, .five-card, .six-card, .sev-card) h2:not([class$="-num"]) { font-size: 1rem; }
+  :is(.card, .card-1, .card-2, .card-3, .card-4, .card-ass,
+      .two-card, .three-card, .four-card, .five-card, .six-card, .sev-card) .btn {
+    min-height: 38px;
+    padding: 0 var(--space-2);
+    font-size: var(--text-micro);
+  }
+}

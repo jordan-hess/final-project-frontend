@@ -1,0 +1,234 @@
+/* ==========================================================================
+   v2.0 — Page-specific styles
+   Everything here is scoped to a container that only exists on one page,
+   so no rule in this file can affect another page.
+   ========================================================================== */
+
+/* ---- Home (index.html) ------------------------------------------------- */
+
+/* "Welcome back …" greeting — hidden until styles.js fills it in */
+.welcome { padding-top: var(--space-4); }
+.welcome:has(.mes:empty) { display: none; }
+.mes {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  padding: 8px 16px;
+  border-radius: var(--radius-pill);
+  background: var(--color-paper);
+  border: 1px solid var(--color-grey-200);
+  font-size: var(--text-small);
+  font-weight: 600;
+}
+.mes::before {
+  content: "";
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--color-accent);
+}
+.welcome + .landing .top { padding-top: var(--space-4); }
+
+/* Trending block: #1 featured on the left, #2–#7 in a grid on the right */
+.trend-con {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-5);
+  margin-top: var(--space-7);
+}
+.left-con > .left:empty { display: none; }
+.trend-con { --trend-h: clamp(1.5rem, 2.4vw, 2.25rem); }
+.one-card > h1 {
+  margin-top: 0;
+  font-size: var(--trend-h);
+  white-space: nowrap;
+}
+.one-card > .cards-body {
+  background: var(--color-ink);
+  border-color: var(--color-ink);
+  color: var(--color-paper);
+}
+.one-card > .cards-body h3,
+.one-card > .cards-body h5 { color: var(--color-grey-300); }
+.one-card > .cards-body h2:not(.cards-num) { font-size: var(--text-h2); }
+.one-card > .cards-body .cards-num {
+  background: var(--color-accent);
+  font-size: var(--text-body);
+}
+.one-card > .cards-body .btn-primary {
+  background: var(--color-paper);
+  color: var(--color-ink);
+}
+.one-card > .cards-body .btn-primary:hover:not(:disabled) {
+  background: var(--color-accent);
+  color: var(--color-paper);
+}
+.other-trends { --grid-min: 180px; align-content: start; }
+
+@media (min-width: 1024px) {
+  .trend-con { grid-template-columns: minmax(280px, 1fr) 2.2fr; }
+  /* Line the grid up with the card under the "Trending Kicks" heading */
+  .other-trends { padding-top: calc(var(--trend-h) * 1.15 + var(--space-4)); }
+}
+
+/* ---- Sale (sales.html) --------------------------------------------------- */
+.button-container {
+  display: flex;
+  gap: var(--space-2);
+  padding-bottom: var(--space-5);
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+.button-container::-webkit-scrollbar { display: none; }
+.button-container .btn {
+  flex-shrink: 0;
+  min-height: 40px;
+  padding: 0 var(--space-4);
+  text-transform: none;
+  letter-spacing: 0;
+}
+.button-container .btn:focus { background: var(--color-ink); color: var(--color-paper); border-color: var(--color-ink); }
+
+/* ---- Brands (brand.html) ----------------------------------------------- */
+.nike {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 240px), 1fr));
+  gap: var(--grid-gap);
+}
+.nike a {
+  display: block;
+  aspect-ratio: 4 / 3;
+  overflow: hidden;
+  border-radius: var(--radius-lg);
+  background: var(--color-ink);
+  box-shadow: var(--shadow-rest);
+  transition: transform var(--duration-base) var(--ease-standard),
+              box-shadow var(--duration-base) var(--ease-standard);
+}
+.nike a:hover {
+  transform: translateY(-3px);
+  box-shadow: var(--shadow-hover);
+}
+.nike img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform var(--duration-slow) var(--ease-standard);
+}
+.nike a:hover img { transform: scale(1.04); }
+
+.sep > .line {
+  height: 1px;
+  margin-block: var(--space-7) 0;
+  background: var(--color-grey-200);
+  background-clip: content-box;
+}
+
+/* Perks strip — the four items use h1–h4, so all four are normalised */
+.fill {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr));
+  gap: var(--grid-gap);
+  padding-top: var(--space-6);
+}
+.deliver {
+  padding: var(--space-4);
+  border-radius: var(--radius-lg);
+  background: var(--color-paper);
+  border: 1px solid var(--color-grey-200);
+  border-top: 4px solid var(--color-accent);
+}
+.deliver > :is(h1, h2, h3, h4) {
+  margin-bottom: 6px;
+  font-family: var(--font-display);
+  font-size: var(--text-h3);
+  letter-spacing: 0.03em;
+}
+.deliver p {
+  font-size: var(--text-small);
+  color: var(--color-grey-500);
+}
+
+/* ---- Contact (contact.html) -------------------------------------------- */
+.background {
+  position: relative;
+  height: 0;
+}
+.background img {
+  position: absolute;
+  inset: 0 0 auto 0;
+  width: 100%;
+  height: 640px;
+  object-fit: cover;
+}
+/* dark wash over the photo so the white form card stands out */
+.background::after {
+  content: "";
+  position: absolute;
+  inset: 0 0 auto 0;
+  height: 640px;
+  background: linear-gradient(180deg, rgba(10, 10, 10, 0.55), rgba(10, 10, 10, 0.15) 70%, var(--color-canvas));
+}
+.contact {
+  position: relative;
+  display: grid;
+  place-items: center;
+  min-height: 640px;
+  padding-block: var(--space-7);
+}
+.contact-con {
+  width: min(560px, 100%);
+  padding: var(--space-6) var(--space-5);
+  border-radius: var(--radius-lg);
+  background: var(--color-paper);
+  box-shadow: var(--shadow-modal);
+}
+.contact-con form {
+  display: flex;
+  flex-direction: column;
+}
+.contact-con h1 { margin-bottom: var(--space-2); }
+.contact-con label {
+  margin: var(--space-3) 0 6px;
+  font-size: var(--text-label);
+  font-weight: 600;
+  color: var(--color-grey-700);
+}
+.button-con { margin-top: var(--space-5); }
+.button-con .btn { width: 100%; }
+
+@media (max-width: 640px) {
+  .contact-con { padding: var(--space-5) var(--space-4); }
+}
+
+/* ---- Cart page (cart.html) --------------------------------------------- */
+.cart-con {
+  max-width: 760px;
+}
+.cart-con [data-cart-items] {
+  padding: 0 var(--space-4);
+  border-radius: var(--radius-lg);
+  background: var(--color-paper);
+  border: 1px solid var(--color-grey-200);
+}
+.cart-con .cart-line:last-child { border-bottom: 0; }
+.cart-page-total {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  margin-top: var(--space-3);
+  padding: var(--space-4);
+  border-radius: var(--radius-lg);
+  background: var(--color-ink);
+  color: var(--color-paper);
+  font-weight: 600;
+}
+.cart-page-total [data-cart-total] {
+  font-size: var(--text-h2);
+  font-weight: 800;
+}
+
+@media (max-width: 640px) {
+  .other-trends { --grid-min: 130px; }
+}
+.cart-con { margin-inline: auto; }
