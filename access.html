@@ -19,12 +19,12 @@
     <title>Accessories</title>
 </head>
 <body>
-    <script>document.documentElement.classList.toggle('sidebar-pinned', localStorage.getItem('sidebarPinned') === 'true');</script>
     <div class="divid">
         <nav class="site-header" aria-label="Primary" id="primary-nav">
-            <button type="button" class="sidebar-toggle" aria-expanded="false" aria-controls="primary-nav" aria-label="Expand navigation" onclick="Motion.toggleSidebarPin(event)"><i class="fas fa-chevron-right" aria-hidden="true"></i></button>
+            <div class="sidebar-logo">
+                <img src="logo.png" alt="J's On My Feet">
+            </div>
             <ul class="navbar">
-                <img src="logo.png" alt="Store logo">
                 <li>
                     <a href="index.html" class="navbar-home"><i class="fas fa-home" aria-hidden="true"></i><span class="nav-label">Home</span></a>
                 </li>

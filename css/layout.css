@@ -4,66 +4,50 @@
    page-title row. Shared by every page.
    ========================================================================== */
 
-/* ---- Sidebar rail -------------------------------------------------------
-   Collapsed to icons by default. Hover / keyboard focus peeks it open as an
-   overlay; the toggle button pins it open (motion.js stores the state in
-   localStorage and sets html.sidebar-pinned). Pinned = main column reflows. */
+/* ---- Sidebar ------------------------------------------------------------
+   Always open on desktop: the logo fills a block as tall as the hero banner,
+   with the menu below it. On phones it's an icon-only rail so it doesn't
+   crowd the page. */
 .site-header {
   position: fixed;
   inset: 0 auto 0 0;
   z-index: var(--z-rail);
   display: flex;
   flex-direction: column;
-  width: var(--sidebar-w-collapsed);
+  width: var(--sidebar-w-expanded);
   background: var(--color-paper);
   border-right: 1px solid var(--color-grey-200);
   overflow-x: hidden;
   overflow-y: auto;
   scrollbar-width: none;
-  transition: width var(--duration-base) var(--ease-standard),
-              box-shadow var(--duration-base) var(--ease-standard);
+  transition: box-shadow var(--duration-base) var(--ease-standard);
 }
 .site-header::-webkit-scrollbar { display: none; }
 .site-header.is-scrolled { box-shadow: var(--shadow-rest); }
 
-@media (hover: hover) and (pointer: fine) {
-  html:not(.sidebar-pinned) .site-header:hover,
-  html:not(.sidebar-pinned) .site-header:focus-within {
-    width: var(--sidebar-w-expanded);
-    box-shadow: var(--shadow-hover);
-  }
-}
-html.sidebar-pinned .site-header { width: var(--sidebar-w-expanded); }
-
-.sidebar-toggle {
-  display: grid;
-  place-items: center;
+/* Logo block: same height as the hero banner, so the menu starts where the
+   page content does. */
+.sidebar-logo {
+  display: flex;
+  align-items: center;
+  justify-content: center;
   flex-shrink: 0;
-  width: 40px;
-  height: 40px;
-  margin: var(--space-3) 0 var(--space-1) calc((var(--sidebar-w-collapsed) - 40px) / 2);
-  border-radius: var(--radius-md);
-  color: var(--color-grey-500);
-  transition: background-color var(--duration-fast) var(--ease-standard),
-              color var(--duration-fast) var(--ease-standard);
+  height: var(--hero-h);
+  padding: var(--space-4);
 }
-.sidebar-toggle:hover { background: var(--color-grey-100); color: var(--color-ink); }
-.sidebar-toggle i { transition: transform var(--duration-base) var(--ease-standard); }
-html.sidebar-pinned .sidebar-toggle i { transform: rotate(180deg); }
+.sidebar-logo img {
+  width: auto;
+  height: 100%;
+  max-width: 100%;
+  object-fit: contain;
+}
 
 .navbar {
   display: flex;
   flex-direction: column;
   gap: 2px;
   flex: 1 1 auto;
-  padding: var(--space-2) 0 var(--space-4);
-}
-.navbar img {
-  width: 40px;
-  height: 40px;
-  object-fit: contain;
-  flex-shrink: 0;
-  margin: var(--space-2) 0 var(--space-4) calc((var(--sidebar-w-collapsed) - 40px) / 2);
+  padding: var(--space-4) 0;
 }
 .navbar li a {
   position: relative;
@@ -98,53 +82,30 @@ html.sidebar-pinned .sidebar-toggle i { transform: rotate(180deg); }
   text-align: center;
 }
 
-.nav-label {
-  opacity: 0;
-  max-width: 0;
-  overflow: hidden;
-  transition: opacity var(--duration-fast) var(--ease-standard),
-              max-width var(--duration-base) var(--ease-standard);
-}
-html.sidebar-pinned .nav-label,
-.site-header:hover .nav-label,
-.site-header:focus-within .nav-label {
-  opacity: 1;
-  max-width: 160px;
-}
-
-/* Cart count stays visible while collapsed (sits on the icon's corner),
-   then moves inline beside the label once the rail is open. */
-.navbar .navbar-cart .cart-badge {
-  position: absolute;
-  top: 5px;
-  left: 28px;
-}
-html.sidebar-pinned .navbar .navbar-cart .cart-badge,
-.site-header:hover .navbar .navbar-cart .cart-badge,
-.site-header:focus-within .navbar .navbar-cart .cart-badge {
-  position: static;
-  margin-left: auto;
-}
+/* Cart count sits beside the label. */
+.navbar .navbar-cart .cart-badge { margin-left: auto; }
 
 /* ---- Main column ------------------------------------------------------- */
 .sep {
   display: flex;
   flex-direction: column;
   min-height: 100vh;
-  margin-left: var(--sidebar-w-collapsed);
+  margin-left: var(--sidebar-w-expanded);
   padding-bottom: var(--space-8);
-  transition: margin-left var(--duration-base) var(--ease-standard);
 }
-html.sidebar-pinned .sep { margin-left: var(--sidebar-w-expanded); }
 
-/* On phones a docked 240px rail would crush the page, so pinning there
-   becomes an overlay instead (motion.js closes it on outside tap). */
+/* Phones: icon-only rail; the cart count moves onto the icon's corner. */
 @media (max-width: 640px) {
-  html.sidebar-pinned .site-header {
-    width: min(var(--sidebar-w-expanded), 82vw);
-    box-shadow: var(--shadow-modal);
+  .site-header { width: var(--sidebar-w-collapsed); }
+  .sep { margin-left: var(--sidebar-w-collapsed); }
+  .sidebar-logo { padding: var(--space-3) 8px; }
+  .nav-label { display: none; }
+  .navbar .navbar-cart .cart-badge {
+    position: absolute;
+    top: 5px;
+    left: 28px;
+    margin-left: 0;
   }
-  html.sidebar-pinned .sep { margin-left: var(--sidebar-w-collapsed); }
 }
 
 /* ---- Hero banner (brand logo on black) --------------------------------- */
